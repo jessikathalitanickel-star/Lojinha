@@ -75,7 +75,7 @@ a.name{color:inherit;text-decoration:none}a.name:hover{text-decoration:underline
 .selo2{background:var(--blush);border-radius:12px;padding:10px 12px;font-size:14px}
 .rel{max-width:1100px;margin:auto;padding:0 max(5vw,16px)}.rel h3{font:700 20px Outfit}
 @media(max-width:700px){.pgin{grid-template-columns:1fr}.pgimg{max-width:420px;width:100%;margin:auto}}
-.card{position:relative}.selo-of{position:absolute;z-index:2;top:8px;left:8px;background:linear-gradient(135deg,#ff3d6e,#ff8a3d);color:#fff;font:700 12px/1 Outfit,Inter;padding:7px 10px;border-radius:99px;box-shadow:0 4px 12px #ff3d6e55;transform:rotate(-4deg);letter-spacing:.01em}.selo-of.in{position:static;display:inline-block;margin:0 0 8px;transform:none;font-size:13px}
+.card{position:relative}.selo-of{position:absolute;z-index:2;top:8px;left:8px;background:linear-gradient(135deg,#ff3d6e,#ff8a3d);color:#fff;font:700 12px/1 Outfit,Inter;padding:7px 10px;border-radius:99px;box-shadow:0 4px 12px #ff3d6e55;transform:rotate(-4deg);letter-spacing:.01em}.selo-of.pr{background:linear-gradient(135deg,#7b2ff7,#e2456f)}.selo-of.in+.selo-of.in{margin-left:6px}.selo-of.in{position:static;display:inline-block;margin:0 0 8px;transform:none;font-size:13px}
 .tab[data-of]{color:var(--acc)}.tab[data-of][aria-selected=true]{color:var(--acc);border-color:var(--acc)}
 .ofbar{display:block;margin:10px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#ff3d6e,#ff8a3d);color:#fff;font:600 15px Inter;text-decoration:none;text-align:center;border:0;width:100%;cursor:pointer}
 .msg{font-size:13px;color:var(--soft);min-height:18px;margin-top:8px}
@@ -151,7 +151,9 @@ const GR={'Skincare':['Sérum','Hidratantes','Limpeza e Demaquilantes','Tônicos
 const grOf={};for(const g in GR)GR[g].forEach(c=>grOf[c]=g);
 const IC={'Sérum':'gota','Hidratantes':'pote','Máscaras':'pote','Limpeza e Demaquilantes':'bisn','Tônicos':'fras','Esfoliantes e Pads':'pads','Área de Olhos':'gota','Protetor Solar':'sol','Shampoo':'fras','Condicionador':'fras','Tratamento Capilar':'pote','Óleo Capilar':'gota','Finalizador Capilar':'bisn','Rosto':'po','Olhos':'lapis','Lábios':'batom','Pincéis e Acessórios':'lapis','Corpo':'fras','Perfumes & Body Splash':'fras','Desodorantes':'fras','Kits':'pote','Barba':'bisn','Dispositivos Faciais':'aparelho','Acessórios':'aparelho'};
 const ico=c=>IC[c]||'fras';
-const tabs=['Todos','Ofertas',...Object.keys(GR)];let tab='Todos';
+const BR={'Fino':p=>/\bfino\b/i.test(p.n),'Tsubaki':p=>/tsubaki/i.test(p.n),'Medicube':p=>p.b=='MEDICUBE','Celimax':p=>p.b=='CELIMAX'};
+const promo=p=>Object.values(BR).some(f=>f(p));
+const tabs=['Todos','Ofertas',...Object.keys(BR),...Object.keys(GR)];let tab='Todos';
 let cats=['Todos'];
 const brands=[...new Set(P.map(p=>p.b))].sort();
 $('br').innerHTML+=brands.map(b=>`<option>${esc(b)}</option>`).join('');
@@ -159,14 +161,14 @@ let cat='Todos',lim=60,bag={};
 try{bag=JSON.parse(localStorage.getItem('bagT')||'{}')}catch(e){}
 const save=()=>{try{const o={pg:rad('pg'),en:rad('en')};F.forEach(id=>o[id]=$(id).value);localStorage.setItem('cli2',JSON.stringify(o));localStorage.setItem('bagT',JSON.stringify(bag))}catch(e){}};
 const cnt=c=>P.filter(p=>p.c==c).length;
-function drawChips(){cats=(tab=='Todos'||tab=='Ofertas')?[]:['Todos',...GR[tab].filter(c=>cnt(c))];$('chips').hidden=!cats.length;$('chips').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c==cat}" data-c="${esc(c)}">${esc(c)}${c=='Todos'?'':' ('+cnt(c)+')'}</button>`).join('')}
-$('tabs').innerHTML=tabs.map(g=>`<button class="tab" role="tab" aria-selected="${g==tab}" data-g="${esc(g)}"${g=='Ofertas'?' data-of="1"':''}>${g=='Ofertas'?'🔥 Ofertas':esc(g)}</button>`).join('');
+function drawChips(){cats=(tab=='Todos'||tab=='Ofertas'||BR[tab])?[]:['Todos',...GR[tab].filter(c=>cnt(c))];$('chips').hidden=!cats.length;$('chips').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c==cat}" data-c="${esc(c)}">${esc(c)}${c=='Todos'?'':' ('+cnt(c)+')'}</button>`).join('')}
+$('tabs').innerHTML=tabs.map(g=>`<button class="tab" role="tab" aria-selected="${g==tab}" data-g="${esc(g)}"${g=='Ofertas'||BR[g]?' data-of="1"':''}>${g=='Ofertas'?'🔥 Ofertas':BR[g]?'🏷️ '+esc(g):esc(g)}</button>`).join('');
 drawChips();
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tab=b.dataset.g;cat='Todos';lim=60;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x==b));drawChips();render()});
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
-function list(){const q=norm($('q').value.trim()),b=$('br').value;return P.filter(p=>(tab=='Todos'||(tab=='Ofertas'?p.o:grOf[p.c]==tab))&&(cat=='Todos'||p.c==cat)&&(!b||p.b==b)&&(!q||q.split(/\s+/).every(w=>p.k.includes(w))))}
+function list(){const q=norm($('q').value.trim()),b=$('br').value;return P.filter(p=>(tab=='Todos'||(tab=='Ofertas'?p.o:BR[tab]?BR[tab](p):grOf[p.c]==tab))&&(cat=='Todos'||p.c==cat)&&(!b||p.b==b)&&(!q||q.split(/\s+/).every(w=>p.k.includes(w))))}
 function render(){const r=list();$('count').textContent=r.length+' produto'+(r.length==1?'':'s');$('empty').hidden=r.length>0;$('more').hidden=r.length<=lim;
-$('grid').innerHTML=r.slice(0,lim).map(p=>`<article class="card">${tab=='Ofertas'&&p.o?'<span class="selo-of">🔥 Super oportunidade</span>':''}<a class="ph${FT[p.id]?' foto':''}" href="#p-${esc(p.id)}" aria-label="Ver detalhes de ${esc(p.n)}">${FT[p.id]?`<img src="${FT[p.id]}" alt="${esc(p.n)}" loading="lazy" decoding="async" width="150" height="150">`:`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-${ico(p.c)}"/></svg>`}</a><div class="brand">${esc(p.b)}</div><a class="name" href="#p-${esc(p.id)}">${esc(p.n)}</a><div class="cat">${esc(p.c)}</div><div class="foot"><span class="price">${brl(p.v)}</span><button class="add${bag[p.id]?' in':''}" data-id="${esc(p.id)}">${bag[p.id]?'✓ '+bag[p.id]:'Adicionar'}</button></div><button class="duv" data-d="${esc(p.id)}">💬 Tirar dúvida</button></article>`).join('');}
+$('grid').innerHTML=r.slice(0,lim).map(p=>`<article class="card">${tab=='Ofertas'&&p.o?'<span class="selo-of">🔥 Super oportunidade</span>':BR[tab]?'<span class="selo-of pr">🏷️ Promoção</span>':''}<a class="ph${FT[p.id]?' foto':''}" href="#p-${esc(p.id)}" aria-label="Ver detalhes de ${esc(p.n)}">${FT[p.id]?`<img src="${FT[p.id]}" alt="${esc(p.n)}" loading="lazy" decoding="async" width="150" height="150">`:`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-${ico(p.c)}"/></svg>`}</a><div class="brand">${esc(p.b)}</div><a class="name" href="#p-${esc(p.id)}">${esc(p.n)}</a><div class="cat">${esc(p.c)}</div><div class="foot"><span class="price">${brl(p.v)}</span><button class="add${bag[p.id]?' in':''}" data-id="${esc(p.id)}">${bag[p.id]?'✓ '+bag[p.id]:'Adicionar'}</button></div><button class="duv" data-d="${esc(p.id)}">💬 Tirar dúvida</button></article>`).join('');}
 function total(){return Object.entries(bag).reduce((s,[id,q])=>s+(byId[id]?byId[id].v*q:0),0)}
 function updBag(){const n=Object.values(bag).reduce((a,b)=>a+b,0);$('bag').classList.toggle('on',n>0);$('bagN').textContent=n+' ite'+(n==1?'m':'ns');$('bagT').textContent=brl(total());
 $('list').innerHTML=Object.entries(bag).map(([id,q])=>{const p=byId[id];return p?`<div class="li"><div>${esc(p.n)}<br><small>${brl(p.v)} cada</small></div><div class="qty"><button data-m="${esc(id)}" aria-label="Menos">−</button>${q}<button data-p="${esc(id)}" aria-label="Mais">+</button></div></div>`:''}).join('')||'<p>Sua lista está vazia.</p>';$('tot').textContent=brl(total());updSelo();save()}
@@ -208,7 +210,7 @@ if($('pg').hidden)lastScroll=window.scrollY;
 const ds=D[p.id]||{d:'',bn:[],u:''},s=selos(p.v),rel=relOf(p);document.title=p.n+' | Lojinha da Thalitinha';
 $('pg').innerHTML=`<div class="pgtop"><button id="pgback">← Voltar para a loja</button><button id="pgshare">Copiar link</button></div>
 <div class="pgin"><div class="pgimg">${phHTML(p,1)}</div>
-<div>${p.o?'<span class="selo-of in">🔥 Super oportunidade</span>':''}<div class="brand">${esc(p.b)} · ${esc(p.c)}</div><h2>${esc(p.n)}</h2><div class="pgprice">${brl(p.v)}</div>
+<div>${p.o?'<span class="selo-of in">🔥 Super oportunidade</span>':''}${promo(p)?'<span class="selo-of in pr">🏷️ Promoção</span>':''}<div class="brand">${esc(p.b)} · ${esc(p.c)}</div><h2>${esc(p.n)}</h2><div class="pgprice">${brl(p.v)}</div>
 <p class="pay">No Pix sem acréscimo ou no cartão em até 12x (com acréscimo da maquininha)</p>
 <div class="selo2">💗 ${s?`Este produto já vale ${s} selo${s>1?'s':''} no cartão fidelidade!`:'A cada R$ 150 em compras você ganha 1 selo no cartão fidelidade.'}</div>
 <div class="pgbtn"><button id="pgadd">${bag[p.id]?'✓ Na sacolinha ('+bag[p.id]+') · +1':'Adicionar à sacolinha'}</button><button class="ghost" id="pgduv">💬 Tirar dúvida</button></div>
